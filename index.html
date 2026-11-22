@@ -88,7 +88,7 @@ section { padding: 7rem 5%; border-bottom: 1px solid var(--border-color); scroll
 .project-card:hover::before, .project-card:focus-visible::before { transform: scaleY(1); }
 
 .card-media { display: block; position: relative; aspect-ratio: 16/9; overflow: hidden; border-bottom: 1px solid var(--border-color); }
-.card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; background: #fff; z-index: 1; transition: transform .6s ease; }
 .project-card:hover .card-media img { transform: scale(1.04); }
 
 .click-hint { position: absolute; top: .8rem; left: .8rem; background: rgba(244, 240, 234, 0.95); color: var(--text-main); padding: .3rem .7rem; font-family: var(--font-mono); font-size: .65rem; text-transform: uppercase; letter-spacing: 1px; border-radius: 3px; z-index: 10; pointer-events: none; border: 1px solid var(--border-color); box-shadow: 2px 2px 0 rgba(0,0,0,0.1); }
@@ -309,9 +309,9 @@ const PROJECTS = [
         title: "Kinetic Air Harp",
         quote: "Easy musical expression for individuals without fine motor control.",
         problem: "Playing consistent notes on any instrument is difficult for individuals with frail hands, severe tremors, or involuntary movements.",
-        summary: "Array of IR sensors mapped to musical notes. Software identifies and ignores rapid and erratic sensor triggers so only deliberate movements produce sound.",
-        intent: "Enable zero force musical output while filtering out involuntary motor tremors.",
-        parts: ["IR sensors", "Arduino Uno", "Laptop speaker", "Cardboard"],
+        summary: "Eight IR emitter/receiver pairs stand in for strings, each mapped to a note. Software checks how long each beam stays broken and ignores triggers shorter than a set window, so only deliberate hand movements produce sound.",
+        detail: "The harp is eight IR emitter/receiver pairs mounted on a cardboard frame, each pair aimed across a gap. Breaking a beam triggers a note. An Arduino Nano reads the eight sensor outputs, debounces them in software, and sends note commands over USB to a laptop, which plays the audio through its own speaker. The tremor filter is a time window: a beam must stay broken for a minimum duration before the note fires, and a beam that re-triggers faster than the window is ignored. A deliberate hand crosses the beam slowly while a tremor flicks it in and out. The code ignores those flicking movements.",
+        parts: ["IR emitter/receiver pairs ×8", "Arduino Nano ×1", "Laptop speaker ×1", "Cardboard frame"],
         images: [
             { src: "images/project20.mp4", alt: "Project 2 Demo Video" },
             { src: "images/project21.jpeg", alt: "Detail view 1" },
@@ -325,9 +325,9 @@ const PROJECTS = [
         title: "Music Reactive Light Bar",
         quote: "Ambient acoustics turn into a canvas of light.",
         problem: "One color can't represent all moods, so why stick to one color?",
-        summary: "ESP32 running WLED captures analog audio via an integrated microphone. Parses frequency and amplitude and maps them to an ARGB LED strip.",
-        intent: "Translate acoustic waves into spacial light.",
-        parts: ["Esp32", "Microphone", "ARGB LED", "Wood", "Acrylic"],
+        summary: "A MAX9814 microphone feeds an ESP32 running WLED, which splits the audio into frequency bands and maps each band to a span of a 1.2 m WS2812B strip.",
+        detail: "The light bar is a 1.2 m WS2812B strip mounted in a sawn wood chassis with two triangular side beams in a nightstand profile. A MAX9814 microphone module feeds an analog signal to an ESP32 running WLED. WLED's audio-reactive mode splits the signal into frequency bands and assigns each band to a span of the strip, so low frequencies drive one section and highs drive another. The assembly runs from USB 5 V and a 12V adapter for the LEDs as this strip is a 12v variant.",
+        parts: ["ESP32 ×1", "MAX9814 microphone module ×1", "WS2812B strip, 1.2 m (60 LEDs/m) ×1", "Wood chassis and triangular supports", "Wood glue", "USB 5 V supply", "12v adapter"],
         images: [
             { src: "images/project30.mp4", alt: "Project 3 Demo Video" },
             { src: "images/project31.jpeg", alt: "Detail view 1" },
@@ -341,9 +341,9 @@ const PROJECTS = [
         title: "Civic Rights Audio Kiosk",
         quote: "An empowerment tool built for legal and civic environments.",
         problem: "Not all women know how to deal with the police well or are aware of their rights. In legal situations some also lack the knowledge of how to make their case stronger.",
-        summary: "Self-contained hardware requiring zero internet. Broadcasts pre-recorded legal guidance. Features the ability to switch audio between English, Urdu, Pashto, and Punjabi.",
-        intent: "Deliver spoken legal guidance in native languages based on the user's choice.",
-        parts: ["Arduino Nano", "DFPlayer Mini", "3W speaker", "Push buttons", "SD card", "Wood"],
+        summary: "A wooden kiosk with five buttons: four for language, one to cycle. Pre-recorded legal guidance plays from an SD card through a DFPlayer Mini. No internet at any point.",
+        detail: "A wooden housing holds an Arduino Nano, a DFPlayer Mini, a 3 W speaker and four push buttons. Three buttons select a language; the fourth cycles between them. The guidance audio is text-to-speech, four tracks per language, copied onto the SD card in the DFPlayer. The Nano reads the button states and sends the matching track number to the DFPlayer over serial. The device needs no internet and no network of any kind; the entire programme is on the SD card, <br> Note: Houising has been made, pictures will be uploaded soon.",
+        parts: ["Arduino Nano ×1", "DFPlayer Mini ×1", "3 W speaker ×1", "Push buttons ×4", "SD card ×1", "Wood housing"],
         images: [
             { src: "images/project50.mp4", alt: "Project 5 Demo Video" },
             { src: "images/project51.jpeg", alt: "Detail view 1" },
@@ -353,13 +353,14 @@ const PROJECTS = [
         ], links: []
     },
     {
-        id: "project-04", num: "04", tag: "Software", cats: ["software"],
+        id: "project-04", num: "04", tag: "Aircraft", cats: ["hardware", "software"],
         title: "Mini RC Jet",
         quote: "A toy made from toys",
         problem: "A lot of basic components are used in toys that are thrown away, most are universal and highly intercompatible, so they have great use cases for projects.",
-        summary: "Use general and commercially available toys/parts to make a very basic and functional RC jet",
-        intent: "motors working in sync, responding to a basic remote",
-        parts: ["Generic toy remote", "AIO 1S Brushed Flight Controller", "Harvested Foam body", "Coreless Brushed Motors", "Micropropellers", "1S 3.7v LiPo battery"],
+        summary: "A generic quadcopter toy RC jet frame rebuilt around a single AIO 1S brushed flight controller. Motors, propellers, receiver and battery were harvested from several donor toy jets and combined into one working aircraft.",
+        detail: "The airframe started as a generic quadcopter  toy RC jet. The stock electronics were removed and the frame was kept as the body. Motors, micropropellers, receiver and a 1S LiPo were pulled from several donor toy jets and matched to a single AIO 1S brushed flight controller, which handles both motor outputs and the receiver input on one board. The result is a two-channel jet with proportional throttle and steering, built entirely from parts that would otherwise have been thrown away. The aircraft flies and lands.",
+        parts: ["AIO 1S brushed flight controller ×1", "Toy RC receiver ×1", "Coreless brushed motors ×4", "Micropropellers ×2", "1S 3.7 V LiPo ×1", "Harvested foam airframe ×1"],
+        notes: "Range and flight time are limited by the toy-grade receiver and the small 1S cell. Motors and propellers are harvested and matched by hand, so there are no off-the-shelf spares. The airframe is foam and has needed repairs after harder landings.",
         images: [
             { src: "images/project61.jpeg", alt: "Detail view 1" },
             { src: "images/project62.jpeg", alt: "Detail view 2" },
@@ -371,73 +372,105 @@ const PROJECTS = [
         id: "project-05", num: "05", tag: "Hardware", cats: ["hardware"],
         title: "Custom PC",
         quote: "A device to make reason",
-        problem: "To start work on a personal, local AI model and LLM",
-        summary: "Coding and training an LLM from scratch, and practicing overclocking a system",
-        intent: "Build a fully functional and upgradeable PC",
-        parts: ["i3 12100", "16GB Lexar Ares 4800MT/s (SK Hynix, overclockable to 6400MT/s)", "RX590"],
+        problem: "To start work on a personal, local AI model and LLM.",
+        summary: "A desktop built around an i3 12100 and an RX 590 for local AI work and overclocking practice. Memory runs at 6000 MT/s, overclocked from its 4800 MT/s rating.",
+        detail: "The system is built on an ASUS H610M-K ARGB D5 with an i3 12100 and an RX 590. Memory is 16 GB of Lexar Ares DDR5 rated at 4800 MT/s; the sticks use SK Hynix dies, which hold tighter timings than the rating suggests, and they run stable at 6000 MT/s. Storage is a 512 GB NVMe drive for the OS and a 4 TB HDD for bulk data, in a standard ATX case. The CPU is left at stock; the overclock work so far is memory only.",
+        parts: ["Intel i3 12100 ×1", "ASUS H610M-K ARGB D5 ×1", "Lexar Ares DDR5 16 GB (2 × 8 GB), 4800 → 6000 MT/s ×1 kit", "AMD RX 590 ×1", "512 GB NVMe SSD ×1", "4 TB HDD ×1"],
+        notes: "The LLM training work has not started. The system is built and stable and the memory overclock is verified. The RX 590 is older and limited for GPU-accelerated training, so local model work will be CPU-bound until the GPU is upgraded. The CPU is at stock; only memory has been overclocked.",
         images: [
             { src: "images/project71.jpeg", alt: "Detail view 1" },
             { src: "images/project72.jpeg", alt: "Detail view 2" },
         ], links: []
     },
     {
-        id: "project-06", num: "06", tag: "Audio", cats: ["sound", "hardware"],
-        title: "Type-C Wireless Speaker",
-        quote: "One port is all a speaker should need.",
-        problem: "Laptop speakers are usually thrown out with the laptop still attached to them, even when the drivers and the amplifier are the only parts that ever mattered.",
-        summary: "Harvested laptop drivers driven by a small amplifier board, running off a single Type-C port for power and charging. A boost module and a charge module sit between the port and the battery so the amplifier gets the voltage it expects.",
-        intent: "Give a discarded laptop's audio hardware a second life in a one-cable build.",
-        parts: ["Harvested laptop speakers", "Amplifier board", "Type-C charge module", "Boost converter", "Li-ion cell", "Switch", "Salvaged enclosure"],
+        id: "project-06", num: "06", tag: "Bench", cats: ["hardware"],
+        title: "DIY Wooden Workbench",
+        quote: "A flat surface, cut and screwed together in an afternoon.",
+        problem: "An electronics bench was needed for soldering and assembly work. The surface had to be large enough to hold a project in progress and low enough to sit at.",
+        summary: "A 4 ft × 2 ft × 1 in top on four straight 2.5 ft × 1 in × 2.5 in plank legs, joined with screws only. Total height is 2 ft 7 in. No finish yet. A shelf and lighting are planned.",
+        detail: "The top is a 4 ft × 2 ft board, 1 in thick. The four legs are 2.5 ft × 1 in × 2.5 in planks, cut straight and screwed to the underside of the top. Total height is 2 ft 7 in, with the top adding an inch to the 2.5 ft legs. Assembly used a drill, sander, clamps, a square and a measuring tape, with screws holding every joint. The bench is unfinished; the surface is sanded but not sealed. Straight legs without stretchers leave a small amount of side-to-side movement, which is the next thing to address.",
+        parts: ["Top board, 4 ft × 2 ft × 1 in ×1", "Leg planks, 2.5 ft × 1 in × 2.5 in ×4", "Wood screws, assorted ×1 box"],
+        notes: "Straight legs without stretchers leave a small side-to-side wobble. A shelf and lighting are planned but not built. The surface is unfinished; no stain, oil or varnish has been applied.",
         images: [
-            { src: "images/project11.jpg", alt: "Work in progress", caption: "Work in progress." }
+            { src: "images/project81.jpeg", alt: "Detail view 1" },
+            { src: "images/project82.jpeg", alt: "Detail view 2" },
+            { src: "images/project83.jpeg", alt: "Detail view 3" },
+            { src: "images/project84.jpeg", alt: "Detail view 4" }
         ], links: []
     },
     {
-        id: "project-07", num: "07", tag: "Audio", cats: ["sound", "hardware"],
-        title: "Type-C Wireless Microphone",
-        quote: "A microphone should charge like a phone and fit in a pocket.",
-        problem: "Working microphone capsules end up in the bin with the laptops and headsets they were soldered into, and replacing one means buying the whole assembly again.",
-        summary: "Harvested electret capsule with a small preamp, feeding a wireless transmitter that pairs with a receiver on the other end. Charged over Type-C, with a trim pot on the gain so it goes straight into a laptop or a speaker.",
-        intent: "Turn a discarded capsule into a wireless microphone that only needs one cable to charge.",
-        parts: ["Harvested electret capsule", "Preamp board", "Wireless audio transmitter and receiver", "Type-C charge module", "Li-ion cell", "Enclosure"],
-        images: [
-            { src: "images/project11.jpg", alt: "Work in progress", caption: "Work in progress." }
-        ], links: []
-    },
-    {
-        id: "project-08", num: "08", tag: "Medicine", cats: ["assistive"], hidden: true,
+        id: "project-07", num: "07", tag: "Medicine", cats: ["assistive"],
         title: "Smart Medication Dispenser",
         quote: "The best reminder for medicine is through the voice of a loved one.",
         problem: "People with Alzheimer's suffer from accidental medication overdoses and get disoriented with clinical alarms.",
-        summary: "A motorized rotating disc housing one pill per section. Plays a recorded audio message at scheduled intervals. Dispenses one pill upon button press, then disables rotation function for the rest of the day, to prevent unscheduled doses.",
-        intent: "Make medication reminders through familiar voices and include mechanical overdose prevention.",
-        parts: ["DC motor", "Arduino Nano", "3W Speaker", "Wood", "Cardboard", "Push buttons", "RTC module", "DFPlayer Mini"],
+        summary: "A six-sector disc, one pill each, rotated by an MG996R continuous-rotation servo. A DS3231 keeps time. At each scheduled interval a recorded voice prompt plays and one button dispenses a single pill. Software locks the disc until the next scheduled time.",
+        detail: "The dispenser is built on a circular cardboard base with a six-sector cardboard disc on top, each sector holding one pill. A DS3231 RTC keeps real time and is read by an Arduino Nano. At each scheduled interval, the Nano triggers a DFPlayer Mini to play a recorded voice prompt through a 3 W speaker. A single push button confirms the dose; the Nano then drives the MG996R continuous-rotation servo until the next sector is under the opening, and locks further dispensing until the next scheduled time. The lockout is enforced entirely in software: the Nano refuses to rotate the disc outside the allowed window.",
+        parts: ["Arduino Nano ×1", "DS3231 RTC module ×1", "MG996R continuous-rotation servo ×1", "DFPlayer Mini ×1", "3 W speaker ×1", "Push button ×1", "SD card ×1", "Cardboard base and disc", "Wood housing"],
+        notes: "The lockout is software-only, not a mechanical interlock. The disc holds six pills, so it covers six scheduled doses before a refill. The current enclosure and disc are cardboard; the finished build will need a rigid disc and a housing the servo can index against reliably.",
         images: [
-            { src: "images/project11.jpg", alt: "Work in progress", caption: "Work in progress." }
+            { src: "images/project91.jpeg", alt: "Detail view 1" },
+            { src: "images/project92.jpeg", alt: "Detail view 2" },
         ], links: []
     },
     {
-        id: "project-09", num: "09", tag: "Assistant", cats: ["software", "assistive"], hidden: true,
+        id: "project-08", num: "08", tag: "Robotics", cats: ["hardware", "software"],
+        title: "RC + BT Mode Car",
+        quote: "Obstacle avoidance on its own, phone control when you want it.",
+        problem: "A repurposed plastic toy car base was available. The goal was to give it autonomous obstacle avoidance and Bluetooth control from a phone without adding a mode switch.",
+        summary: "Four omni wheels on yellow TT gear motors, driven by two L298N boards from an ESP32. An ultrasonic sensor handles obstacle avoidance. A phone connection over Bluetooth overrides autonomous mode whenever it is active.",
+        detail: "The car uses a repurposed plastic toy car base with four omni wheels, each on a yellow TT gear motor. Two L298N dual H-bridge boards drive the four motors, with the ESP32 sending direction and PWM to each. An ultrasonic sensor on the front feeds distance readings to the ESP32, which runs a stop-and-turn routine when an obstacle is within range. There is no physical mode switch: the ESP32 checks for an active Bluetooth connection on every loop and gives it priority. When a phone is connected, the car accepts direction commands; when it is not, it falls back to autonomous obstacle avoidance. Power comes in over a long USB-C cable.",
+        parts: ["ESP32 ×1", "L298N motor driver ×2", "Yellow TT gear motor ×4", "Omni wheels ×4", "HC-SR04 ultrasonic sensor ×1", "Repurposed plastic toy car base ×1", "USB-C cable, long ×1"],
+        notes: "The car runs tethered over USB-C and has no onboard battery yet. Bluetooth and autonomous modes are selected by connection state rather than a switch, so a dropped connection hands control back to obstacle avoidance mid-drive. The obstacle routine is stop-and-turn only; there is no path planning.",
+        images: [
+            { src: "images/project12.png", alt: "Work in progress", caption: "Pictures soon!" }
+        ], links: []
+    },
+    {
+        id: "project-09", num: "09", tag: "Audio", cats: ["sound", "hardware"],
+        title: "Type-C Wireless Speaker",
+        quote: "One port is all a speaker should need.",
+        problem: "Laptop speakers are usually thrown out with the laptop still attached to them, even when the drivers and the amplifier are the only parts that ever mattered.",
+        summary: "Harvested laptop drivers driven by a PAM8403, powered from a single 18650 cell and charged over one Type-C port. A boost converter raises the cell voltage to the 5 V the amplifier expects.",
+        detail: "Two laptop drivers were removed from a discarded laptop and mounted in a salvaged enclosure. A PAM8403 class-D amplifier board drives them. Power comes from a single 18650 cell through a TP4056 Type-C charge module, with a small boost converter raising the cell voltage to the 5 V the amplifier expects. A switch on the enclosure cuts power to the amplifier when the speaker is not in use. The Type-C port is used only for charging; playback runs entirely from the cell.",
+        parts: ["PAM8403 amplifier board ×1", "Harvested laptop drivers ×2", "18650 Li-ion cell ×1", "TP4056 Type-C charge module ×1", "Boost converter to 5 V ×1", "Switch ×1", "Salvaged enclosure ×1"],
+        images: [
+            { src: "images/project12.png", alt: "Work in progress", caption: "Pictures soon!" }
+        ], links: []
+    },
+    {
+        id: "project-10", num: "10", tag: "Audio", cats: ["sound", "hardware"],
+        title: "Type-C Wireless Microphone",
+        quote: "A microphone should charge like a phone and fit in a pocket.",
+        problem: "Working microphone capsules end up in the bin with the laptops and headsets they were soldered into, and replacing one means buying the whole assembly again.",
+        summary: "A harvested electret capsule with a MAX9814 preamp feeding a 2.4 GHz wireless audio transmitter. The receiver plugs into a laptop. Charged over Type-C.",
+        detail: "An electret capsule was removed from discarded hardware and wired to a MAX9814 preamp module, which sets the gain and provides the bias the capsule needs. The preamp output feeds a 2.4 GHz wireless audio transmitter; a matching receiver on the other end plugs into a laptop. The transmitter is powered by a single 18650 cell through a Type-C charge module, with a switch to cut power when not in use. Gain is set by the MAX9814's gain pin, at 40, 50 or 60 dB; no additional gain stage is used.",
+        parts: ["Harvested electret capsule ×1", "MAX9814 preamp module ×1", "2.4 GHz wireless audio transmitter ×1", "2.4 GHz wireless audio receiver ×1", "18650 Li-ion cell ×1", "Type-C charge module ×1", "Switch ×1", "Enclosure ×1"],
+        images: [
+            { src: "images/project12.png", alt: "Work in progress", caption: "Pictures soon!" }
+        ], links: []
+    },
+    {
+        id: "project-11", num: "11", tag: "Assistant", cats: ["software", "assistive"], hidden: true,
         title: "Jarvis",
         quote: "A computer should answer to a voice, not to a menu.",
         problem: "Useful things on a computer are buried under windows and menus, and getting a reminder, a note or a calculation done takes more steps than it should.",
-        summary: "A chatbot built to take voice or text input and carry out local tasks: reminders, notes, calculations and system commands. Speech recognition and synthesis handle the conversation, and the answer comes back out loud.",
-        intent: "Handle everyday tasks through a conversation instead of a menu.",
+        summary: "A chatbot built to take voice or text input and carry out local tasks: reminders, notes, calculations and system commands.",
+        detail: "Jarvis is a Python programme that takes voice or text input and handles local tasks. Speech recognition converts the microphone input to text, and text-to-speech reads the response back. The intent is to route everyday requests (reminders, notes, calculations, system commands) without opening a menu or a window.",
         parts: ["Python", "Speech recognition", "Text-to-speech", "Local LLM", "Custom PC"],
         images: [
-            { src: "images/project11.jpg", alt: "Work in progress", caption: "Work in progress." }
+            { src: "images/project12.png", alt: "Work in progress", caption: "Pictures soon!" }
         ], links: []
     },
     {
-        id: "project-10", num: "10", tag: "Nature", cats: ["nature"], hidden: true,
+        id: "project-12", num: "12", tag: "Nature", cats: ["nature"], hidden: true,
         title: "The Mood Plant",
         quote: "It's easier to understand what a plant wants when it communicates.",
         problem: "It's hard to visually understand the water content in a plant pot, finding a way to represent the level of water content makes their management significantly easier.",
-        summary: "A soil moisture sensor sends analog data to a microcontroller. Software maps moisture levels to facial expressions on an OLED display (thriving/happy when watered; distressed/sad when dry).",
-        intent: "Translate hydration states into facial expressions.",
+        summary: "A capacitive soil moisture sensor sends analog data to a microcontroller, which maps moisture levels to facial expressions on an OLED display.",
+        detail: "A capacitive soil moisture sensor sends analog data to an Arduino Nano. Software maps moisture levels to facial expressions on an OLED display: happy when watered, distressed when dry. The expression changes in steps rather than continuously, so the display reads as a face with a mood rather than a gauge.",
         parts: ["Capacitive soil moisture sensor", "Arduino Nano", "OLED display"],
         images: [
-            { src: "images/project11.jpg", alt: "Work in progress", caption: "Work in progress." }
+            { src: "images/project12.png", alt: "Pictures soon!", caption: "Pictures soon!" }
         ], links: []
     }
 ];
@@ -507,9 +540,10 @@ function render(p) {
             <h2 id="m-title">${p.title}</h2>
             <p class="quote">${p.quote}</p>
             <div class="block"><h4>01 // Problem &amp; Motivation</h4><p>${p.problem}</p></div>
-            <div class="block"><h4>02 // System Summary</h4><p>${p.summary}</p></div>
-            <div class="block"><h4>03 // Design Intent</h4><p class="intent">${p.intent}</p></div>
-            <div class="block"><h4>04 // Main Parts Used</h4><div class="tech-stack">${p.parts.map(x => `<span class="tech-pill">${x}</span>`).join("")}</div></div>
+            <div class="block"><h4>02 // Summary</h4><p>${p.summary}</p></div>
+            <div class="block"><h4>03 // Materials Used</h4><div class="tech-stack">${p.parts.map(x => `<span class="tech-pill">${x}</span>`).join("")}</div></div>
+            <div class="block"><h4>04 // Detailed Explanation</h4><p>${p.detail}</p></div>
+            ${p.notes ? `<div class="block"><h4>05 // Notes</h4><p>${p.notes}</p></div>` : ""}
             ${p.links.length ? `<div class="proj-links">${p.links.map(l => `<a class="btn ghost" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join("")}</div>` : ""}
             <div class="proj-pager">
                 <button class="pager-btn" data-go="${prev.id}">← Previous<b>${prev.title}</b></button>
